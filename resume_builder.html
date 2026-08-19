@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Resume Builder</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Arial,Helvetica,sans-serif;background:#f3f6fb;color:#172033}
+header{background:linear-gradient(135deg,#4f46e5,#7c3aed);color:white;padding:28px 6%;text-align:center}
+header h1{font-size:32px;margin-bottom:8px}
+header p{opacity:.9}
+.container{max-width:1250px;margin:30px auto;padding:0 20px;display:grid;grid-template-columns:430px 1fr;gap:25px}
+.panel,.resume{background:white;border-radius:18px;box-shadow:0 8px 30px rgba(20,30,60,.08)}
+.panel{padding:24px;max-height:calc(100vh - 150px);overflow:auto}
+.section{margin-bottom:25px;border-bottom:1px solid #e8ebf2;padding-bottom:20px}
+.section:last-child{border-bottom:0}
+.section h2{font-size:18px;margin-bottom:15px;color:#343b55}
+label{display:block;font-size:13px;font-weight:700;margin:10px 0 6px;color:#4b5563}
+input,textarea{width:100%;padding:11px 12px;border:1px solid #d8dce7;border-radius:9px;font-size:14px;outline:none}
+input:focus,textarea:focus{border-color:#6366f1;box-shadow:0 0 0 3px #6366f122}
+textarea{min-height:80px;resize:vertical}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.item{background:#f8f9fc;border:1px solid #e6e8ef;border-radius:12px;padding:14px;margin-bottom:12px}
+button{border:0;border-radius:9px;padding:10px 14px;font-weight:700;cursor:pointer}
+.add{background:#eef2ff;color:#4f46e5;width:100%;margin-top:8px}
+.remove{background:#fee2e2;color:#b91c1c;font-size:12px;margin-top:9px}
+.actions{display:flex;gap:10px;margin-top:10px}
+.primary{background:#4f46e5;color:white;flex:1}
+.secondary{background:#e9eef8;color:#25304a;flex:1}
+.resume-wrap{position:sticky;top:20px;height:fit-content}
+.resume{padding:42px;min-height:900px}
+.resume-header{border-bottom:3px solid #4f46e5;padding-bottom:18px;margin-bottom:22px}
+.resume-header h1{font-size:34px;color:#111827;margin-bottom:7px}
+.resume-header .role{font-size:17px;color:#4f46e5;font-weight:700;margin-bottom:9px}
+.contact{font-size:12px;color:#5b6475;line-height:1.7}
+.r-section{margin-bottom:20px}
+.r-section h3{font-size:14px;text-transform:uppercase;letter-spacing:1.2px;color:#4f46e5;border-bottom:1px solid #ddd;padding-bottom:6px;margin-bottom:10px}
+.r-section p,.r-section li{font-size:13px;line-height:1.6;color:#3f4755}
+.r-section ul{padding-left:20px}
+.exp-title{font-weight:700;color:#202738;font-size:14px}
+.exp-meta{font-size:12px;color:#697386;margin:2px 0 5px}
+.skills{display:flex;flex-wrap:wrap;gap:7px}
+.skill{background:#eef2ff;color:#4338ca;padding:6px 9px;border-radius:20px;font-size:11px;font-weight:700}
+.empty{color:#9aa2b1;font-size:13px}
+@media(max-width:900px){.container{grid-template-columns:1fr}.resume-wrap{position:static}.panel{max-height:none}}
+@media print{
+body{background:white}.panel,header{display:none}.container{display:block;margin:0;padding:0}.resume-wrap{position:static}.resume{box-shadow:none;border-radius:0;padding:35px;min-height:auto}
+}
+</style>
+</head>
+<body>
+
+<header>
+<h1>Resume Builder</h1>
+<p>Create a professional resume and print it as a PDF</p>
+</header>
+
+<div class="container">
+<div class="panel">
+
+<div class="section">
+<h2>👤 Personal Information</h2>
+<label>Full Name</label><input id="name" placeholder="Geetha Nandini">
+<label>Professional Title</label><input id="role" placeholder="Data Science Student">
+<label>Email</label><input id="email" placeholder="your@email.com">
+<div class="row">
+<div><label>Phone</label><input id="phone" placeholder="+91 9876543210"></div>
+<div><label>Location</label><input id="location" placeholder="Andhra Pradesh, India"></div>
+</div>
+<label>LinkedIn / Portfolio</label><input id="linkedin" placeholder="linkedin.com/in/yourname">
+<label>Career Summary</label><textarea id="summary" placeholder="Write a short professional summary..."></textarea>
+</div>
+
+<div class="section">
+<h2>🎓 Education</h2>
+<div id="education"></div>
+<button class="add" onclick="addEducation()">+ Add Education</button>
+</div>
+
+<div class="section">
+<h2>💼 Experience</h2>
+<div id="experience"></div>
+<button class="add" onclick="addExperience()">+ Add Experience</button>
+</div>
+
+<div class="section">
+<h2>🛠️ Projects</h2>
+<div id="projects"></div>
+<button class="add" onclick="addProject()">+ Add Project</button>
+</div>
+
+<div class="section">
+<h2>💡 Skills</h2>
+<label>Skills (comma separated)</label>
+<input id="skills" placeholder="Python, Java, SQL, Machine Learning">
+</div>
+
+<div class="section">
+<h2>📜 Certifications</h2>
+<label>Certifications (one per line)</label>
+<textarea id="certifications" placeholder="Python Certification&#10;Data Science Certification"></textarea>
+</div>
+
+<div class="section">
+<h2>🏆 Achievements</h2>
+<label>Achievements (one per line)</label>
+<textarea id="achievements" placeholder="Won college hackathon&#10;Completed 5+ projects"></textarea>
+</div>
+
+<div class="actions">
+<button class="primary" onclick="window.print()">📄 Print / Save PDF</button>
+<button class="secondary" onclick="clearForm()">🗑️ Clear</button>
+</div>
+
+</div>
+
+<div class="resume-wrap">
+<div class="resume" id="resume">
+<div class="resume-header">
+<h1 id="rName">Your Name</h1>
+<div class="role" id="rRole">Professional Title</div>
+<div class="contact" id="rContact">email@example.com · +91 0000000000 · Location · LinkedIn</div>
+</div>
+
+<div class="r-section" id="summarySection">
+<h3>Profile</h3><p id="rSummary" class="empty">Your professional summary will appear here.</p>
+</div>
+
+<div class="r-section" id="educationSection">
+<h3>Education</h3><div id="rEducation" class="empty">Add your education details.</div>
+</div>
+
+<div class="r-section" id="experienceSection">
+<h3>Experience</h3><div id="rExperience" class="empty">Add your experience details.</div>
+</div>
+
+<div class="r-section" id="projectsSection">
+<h3>Projects</h3><div id="rProjects" class="empty">Add your projects.</div>
+</div>
+
+<div class="r-section">
+<h3>Skills</h3><div id="rSkills" class="skills"><span class="empty">Add your skills.</span></div>
+</div>
+
+<div class="r-section" id="certSection">
+<h3>Certifications</h3><div id="rCertifications" class="empty">Add certifications.</div>
+</div>
+
+<div class="r-section" id="achievementSection">
+<h3>Achievements</h3><div id="rAchievements" class="empty">Add achievements.</div>
+</div>
+</div>
+</div>
+</div>
+
+<script>
+const fields=["name","role","email","phone","location","linkedin","summary","skills","certifications","achievements"];
+fields.forEach(id=>document.getElementById(id).addEventListener("input",update));
+
+function addEducation(data={}) {
+ const div=document.createElement("div"); div.className="item";
+ div.innerHTML=`<label>Degree</label><input class="ed-degree" placeholder="B.Tech in Data Science" value="${data.degree||""}">
+ <label>College / University</label><input class="ed-school" placeholder="University Name" value="${data.school||""}">
+ <div class="row"><div><label>Year</label><input class="ed-year" placeholder="2024 - 2028" value="${data.year||""}"></div>
+ <div><label>CGPA / Grade</label><input class="ed-grade" placeholder="8.5 CGPA" value="${data.grade||""}"></div></div>
+ <button class="remove" onclick="this.parentElement.remove();update()">Remove</button>`;
+ document.getElementById("education").appendChild(div); div.querySelectorAll("input").forEach(x=>x.addEventListener("input",update)); update();
+}
+function addExperience(data={}) {
+ const div=document.createElement("div"); div.className="item";
+ div.innerHTML=`<label>Job Title</label><input class="ex-title" placeholder="Software Intern" value="${data.title||""}">
+ <label>Company</label><input class="ex-company" placeholder="Company Name" value="${data.company||""}">
+ <label>Duration</label><input class="ex-duration" placeholder="June 2026 - August 2026" value="${data.duration||""}">
+ <label>Description</label><textarea class="ex-desc" placeholder="Describe your responsibilities and achievements...">${data.desc||""}</textarea>
+ <button class="remove" onclick="this.parentElement.remove();update()">Remove</button>`;
+ document.getElementById("experience").appendChild(div); div.querySelectorAll("input,textarea").forEach(x=>x.addEventListener("input",update)); update();
+}
+function addProject(data={}) {
+ const div=document.createElement("div"); div.className="item";
+ div.innerHTML=`<label>Project Name</label><input class="pr-name" placeholder="FoodAI" value="${data.name||""}">
+ <label>Technologies</label><input class="pr-tech" placeholder="Python, React, Firebase" value="${data.tech||""}">
+ <label>Description</label><textarea class="pr-desc" placeholder="Explain the project and your contribution...">${data.desc||""}</textarea>
+ <button class="remove" onclick="this.parentElement.remove();update()">Remove</button>`;
+ document.getElementById("projects").appendChild(div); div.querySelectorAll("input,textarea").forEach(x=>x.addEventListener("input",update)); update();
+}
+
+function val(id){return document.getElementById(id).value.trim()}
+function safe(s){return s.replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"}[m]))}
+function lines(text){return text.split("\n").map(x=>x.trim()).filter(Boolean)}
+
+function update(){
+ document.getElementById("rName").textContent=val("name")||"Your Name";
+ document.getElementById("rRole").textContent=val("role")||"Professional Title";
+ const contact=[val("email"),val("phone"),val("location"),val("linkedin")].filter(Boolean);
+ document.getElementById("rContact").textContent=contact.join(" · ")||"email@example.com · +91 0000000000 · Location · LinkedIn";
+ document.getElementById("rSummary").textContent=val("summary")||"Your professional summary will appear here.";
+ document.getElementById("rSummary").className=val("summary")?"":"empty";
+
+ let edu=[...document.querySelectorAll("#education .item")].map(x=>({
+ d:x.querySelector(".ed-degree").value,s:x.querySelector(".ed-school").value,
+ y:x.querySelector(".ed-year").value,g:x.querySelector(".ed-grade").value})).filter(x=>x.d||x.s);
+ document.getElementById("rEducation").innerHTML=edu.length?edu.map(x=>`<div style="margin-bottom:10px"><div class="exp-title">${safe(x.d||"Degree")}</div><div class="exp-meta">${safe(x.s)} ${x.y?"· "+safe(x.y):""} ${x.g?"· "+safe(x.g):""}</div></div>`).join(""):"<span class='empty'>Add your education details.</span>";
+
+ let ex=[...document.querySelectorAll("#experience .item")].map(x=>({
+ t:x.querySelector(".ex-title").value,c:x.querySelector(".ex-company").value,
+ d:x.querySelector(".ex-duration").value,desc:x.querySelector(".ex-desc").value})).filter(x=>x.t||x.c);
+ document.getElementById("rExperience").innerHTML=ex.length?ex.map(x=>`<div style="margin-bottom:12px"><div class="exp-title">${safe(x.t||"Position")} ${x.c?"— "+safe(x.c):""}</div><div class="exp-meta">${safe(x.d)}</div><p>${safe(x.desc)}</p></div>`).join(""):"<span class='empty'>Add your experience details.</span>";
+
+ let pr=[...document.querySelectorAll("#projects .item")].map(x=>({
+ n:x.querySelector(".pr-name").value,t:x.querySelector(".pr-tech").value,d:x.querySelector(".pr-desc").value})).filter(x=>x.n||x.d);
+ document.getElementById("rProjects").innerHTML=pr.length?pr.map(x=>`<div style="margin-bottom:12px"><div class="exp-title">${safe(x.n)}</div><div class="exp-meta">${safe(x.t)}</div><p>${safe(x.d)}</p></div>`).join(""):"<span class='empty'>Add your projects.</span>";
+
+ let sk=val("skills").split(",").map(x=>x.trim()).filter(Boolean);
+ document.getElementById("rSkills").innerHTML=sk.length?sk.map(x=>`<span class="skill">${safe(x)}</span>`).join(""):"<span class='empty'>Add your skills.</span>";
+
+ let cert=lines(val("certifications")); document.getElementById("rCertifications").innerHTML=cert.length?`<ul>${cert.map(x=>`<li>${safe(x)}</li>`).join("")}</ul>`:"<span class='empty'>Add certifications.</span>";
+ let ach=lines(val("achievements")); document.getElementById("rAchievements").innerHTML=ach.length?`<ul>${ach.map(x=>`<li>${safe(x)}</li>`).join("")}</ul>`:"<span class='empty'>Add achievements.</span>";
+}
+
+function clearForm(){
+ if(!confirm("Clear all resume data?")) return;
+ fields.forEach(id=>document.getElementById(id).value="");
+ ["education","experience","projects"].forEach(id=>document.getElementById(id).innerHTML="");
+ update();
+}
+
+addEducation();
+addProject();
+update();
+</script>
+</body>
+</html>
